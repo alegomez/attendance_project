@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Subir Excel de Marcas</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 2rem; max-width: 700px; margin: auto; }
+    input, button { font-size: 1rem; padding: .5rem; }
+    pre { background:#f4f4f4; padding:1rem; }
+  </style>
+</head>
+<body>
+  <h1>Subir Excel de Marcas</h1>
+  <p>Formato esperado: columnas <strong>RUT, NOMBRE, FECHA, HORA, TIPO</strong></p>
+  <form id="form">
+    <input type="file" id="archivo" name="archivo" accept=".xls,.xlsx" required>
+    <button type="submit">Cargar</button>
+  </form>
+  <h2>Resultado</h2>
+  <pre id="resultado">Esperando...</pre>
+
+  <script>
+    const form = document.getElementById('form');
+    const resultado = document.getElementById('resultado');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const file = document.getElementById('archivo').files[0];
+      if (!file) return alert('Selecciona un archivo');
+
+      const fd = new FormData();
+      fd.append('archivo', file);
+
+      resultado.textContent = 'Subiendo...';
+      try {
+        const res = await fetch('/api/subir-excel', {
+          method: 'POST',
+          body: fd
+        });
+        const data = await res.json();
+        resultado.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        resultado.textContent = 'Error: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
